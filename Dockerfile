@@ -13,6 +13,16 @@
 FROM golang:1.26.11-bookworm AS build
 ARG OTELCOL_VERSION=0.165.0
 ENV CGO_ENABLED=0
+# FIPS 140-3 variant (opt-in): `--build-arg GOFIPS140=v1.0.0` compiles against the Go Cryptographic
+# Module v1.0.0 (CMVP certificate #5247) and makes FIPS mode the binary's default (fips140=on). Pure
+# Go, so CGO stays off and the runtime image is unchanged. Empty = the standard build: the binary is
+# byte-for-byte what this file produces without these two lines (same hash, linux/arm64, 2026-12-03).
+# Pin the module version, never `latest`/`inprocess`: only a certified version counts, and
+# `go version -m <binary>` must show which one was used. A FIPS collector refuses a client that
+# offers only ChaCha20 or only X25519, and TLS 1.2 without extended master secret.
+# The release workflow does not pass this argument: the published image is the standard build.
+ARG GOFIPS140=
+ENV GOFIPS140=${GOFIPS140}
 WORKDIR /src
 RUN go install go.opentelemetry.io/collector/cmd/builder@v${OTELCOL_VERSION}
 COPY manifest.yaml /src/manifest.yaml
