@@ -32,6 +32,22 @@ published **signed** (keyless cosign), with a **SLSA build-provenance** attestat
 Actions → **release** → *Run workflow* (empty = current `manifest.yaml`; or enter a snapshotted
 version to rebuild it). It pushes `ghcr.io/ollystack/otelcol:<ver>` and prints the digest to record.
 
+## A FIPS 140-3 build (opt-in, not published)
+
+```sh
+docker build --build-arg GOFIPS140=v1.0.0 -t managed-otelcol:0.165.0-fips .
+```
+
+compiles the same component set against the Go Cryptographic Module v1.0.0 (CMVP certificate
+#5247) with FIPS mode on by default; `go version -m` on the binary shows `GOFIPS140=v1.0.0` and
+`fips140=on`. Without the argument the build is the standard one, and that is what the release
+workflow publishes — there is no FIPS tag on `ghcr.io/ollystack/otelcol`.
+
+In FIPS mode the collector's TLS accepts AES-GCM with P-256 or X25519MLKEM768 key exchange and
+refuses a client that offers only ChaCha20 or only X25519, or TLS 1.2 without extended master
+secret. Building against a certified module is not by itself a compliance claim for a
+deployment: that depends on the environment it runs in.
+
 ## Verifying an image
 
 ```sh
