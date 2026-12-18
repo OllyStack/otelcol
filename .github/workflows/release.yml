@@ -240,6 +240,9 @@ jobs:
         id: merge
         run: |
           VER="${{ needs.build.outputs.version }}"
+          if [[ "$GITHUB_REF_NAME" == codex/rc-* ]]; then
+            VER="${VER}-rc.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          fi
           cd /tmp/digests
           # Each file is named for its per-arch digest (sha256 hex, no prefix); stitch them into the tag.
           srcs=()
