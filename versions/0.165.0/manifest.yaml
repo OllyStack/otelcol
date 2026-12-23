@@ -75,3 +75,5 @@ extensions:
 providers:
 - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.71.0
 - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.71.0
+replaces:
+  - golang.org/x/net => golang.org/x/net v0.64.0
